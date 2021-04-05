@@ -96,7 +96,8 @@ func NameSystems(pluralExceptions map[string]string) namer.NameSystems {
 	return namer.NameSystems{
 		"singularKind":       namer.NewPublicNamer(0),
 		"public":             publicNamer,
-		"private":            privateNamer,
+		"private":            &genutil.GoSafeNamer{privateNamer},
+		"unsafe_private":     privateNamer,
 		"raw":                namer.NewRawNamer("", nil),
 		"publicPlural":       publicPluralNamer,
 		"privatePlural":      privatePluralNamer,
@@ -152,7 +153,7 @@ func targetForGroup(gv clientgentypes.GroupVersion, typeList []*types.Type, clie
 			for _, t := range typeList {
 				generators = append(generators, &genClientForType{
 					GoGenerator: generator.GoGenerator{
-						OutputFilename: strings.ToLower(c.Namers["private"].Name(t)) + ".go",
+						OutputFilename: strings.ToLower(c.Namers["unsafe_private"].Name(t)) + ".go",
 					},
 					outputPackage:             gvPkg,
 					inputPackage:              inputPkg,

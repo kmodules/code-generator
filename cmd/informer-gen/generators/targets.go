@@ -308,7 +308,7 @@ func factoryInterfaceTarget(outputDirBase, outputPkgBase string, boilerplate []b
 func groupTarget(outputDirBase, outputPackageBase string, groupVersions clientgentypes.GroupVersions, boilerplate []byte) generator.Target {
 	outputDir := filepath.Join(outputDirBase, groupVersions.PackageName)
 	outputPkg := path.Join(outputPackageBase, groupVersions.PackageName)
-	groupPkgName := strings.Split(string(groupVersions.PackageName), ".")[0]
+	groupPkgName := genutil.GoSafePackageName(strings.Split(string(groupVersions.PackageName), ".")[0])
 
 	return &generator.SimpleTarget{
 		PkgName:       groupPkgName,
