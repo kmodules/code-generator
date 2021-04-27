@@ -359,7 +359,8 @@ func deps(c *generator.Context, pkgs []*protobufPackage) map[string][]string {
 	for _, p := range pkgs {
 		pkg, ok := c.Universe[p.Path()]
 		if !ok {
-			log.Fatalf("Unrecognized package: %s", p.Path())
+			log.Printf("Unrecognized package: %s", p.Path())
+			continue
 		}
 
 		for _, d := range pkg.Imports {
