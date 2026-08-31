@@ -96,7 +96,7 @@ func NameSystems(pluralExceptions map[string]string) namer.NameSystems {
 	return namer.NameSystems{
 		"singularKind":       namer.NewPublicNamer(0),
 		"public":             publicNamer,
-		"private":            &genutil.GoSafeNamer{privateNamer},
+		"private":            &genutil.GoSafeNamer{Delegate: privateNamer},
 		"unsafe_private":     privateNamer,
 		"raw":                namer.NewRawNamer("", nil),
 		"publicPlural":       publicPluralNamer,
