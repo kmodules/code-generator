@@ -124,6 +124,15 @@ func (g *genFakeForType) GenerateType(c *generator.Context, t *types.Type, w io.
 		"NewFakeClientWithListAndApply":             c.Universe.Function(types.Name{Package: "k8s.io/client-go/gentype", Name: "NewFakeClientWithListAndApply"}),
 	}
 
+	// See the matching override in generator_for_type.go's GenerateType for
+	// the real client -- a create-only, no-ObjectMeta type's fake client
+	// needs to be built on kmodules.xyz/client-go/gentype's FakeClient[T
+	// runtime.Object] for the same reason.
+	if !util.HasObjectMeta(t) && util.IsCreateOnly(tags) {
+		m["FakeClient"] = c.Universe.Type(types.Name{Package: "kmodules.xyz/client-go/gentype", Name: "FakeClient"})
+		m["NewFakeClient"] = c.Universe.Function(types.Name{Package: "kmodules.xyz/client-go/gentype", Name: "NewFakeClient"})
+	}
+
 	generateApply := len(g.applyConfigurationPackage) > 0
 	if generateApply {
 		// Generated apply builder type references required for generated Apply function

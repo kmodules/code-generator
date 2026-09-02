@@ -190,6 +190,24 @@ func (g *genClientForType) GenerateType(c *generator.Context, t *types.Type, w i
 		"NewClientWithListAndApply": c.Universe.Function(types.Name{Package: "k8s.io/client-go/gentype", Name: "NewClientWithListAndApply"}),
 	}
 
+	// A +genclient type that's create-only (+genclient:onlyVerbs=create,
+	// nothing else) and has no metav1.ObjectMeta -- a request/response
+	// "action" payload with no real persisted identity -- can't satisfy
+	// k8s.io/client-go/gentype.Client[T]'s objectWithMeta constraint
+	// (runtime.Object + metav1.Object). Build its client on
+	// kmodules.xyz/client-go/gentype's lighter Client[T runtime.Object]
+	// instead, which only implements Create (the only verb such a type can
+	// have) and so never needs real object identity. Any other verb
+	// (Get/List/Update/Delete/Watch/Patch/Apply) needs to address a
+	// specific instance and has no equivalent there, so IsCreateOnly keeps
+	// this override scoped to exactly the types that can use it -- anything
+	// else with no ObjectMeta still hits the real gentype.Client's compile
+	// error, same as before this override existed.
+	if !util.HasObjectMeta(t) && util.IsCreateOnly(tags) {
+		m["Client"] = c.Universe.Type(types.Name{Package: "kmodules.xyz/client-go/gentype", Name: "Client"})
+		m["NewClient"] = c.Universe.Function(types.Name{Package: "kmodules.xyz/client-go/gentype", Name: "NewClient"})
+	}
+
 	if generateApply {
 		// Generated apply configuration type references required for generated Apply function
 		_, gvString := util.ParsePathGroupVersion(g.inputPackage)
